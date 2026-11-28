@@ -42,13 +42,28 @@ Pico.
 ### What you need
 
 - A USB cable that carries data. Some micro-USB cables carry only power.
-- `mpremote`, the MicroPython file tool. Install it one time:
+- `mpremote`, the MicroPython file tool. Install it one time.
+
+  **macOS** (Terminal):
 
   ```sh
   brew install pipx      # if you do not have pipx
   pipx install mpremote
   pipx ensurepath        # then open a new terminal window
   ```
+
+  **Windows** (PowerShell):
+
+  ```powershell
+  winget install Python.Python.3.13   # if you do not have Python
+  py -m pip install --user mpremote
+  ```
+
+  On Windows, type `py -m mpremote` everywhere this README says
+  `mpremote`. For example, `py -m mpremote cp looks.py : + reset`.
+  `mpremote` finds the Pico's COM port automatically.
+
+If you prefer a graphical editor, see [Edit with Thonny](#edit-with-thonny).
 
 ### Step 1: Install MicroPython
 
@@ -63,10 +78,10 @@ Pico.
 
 2. Disconnect the Pico. Hold the BOOTSEL button, connect the USB cable,
    then release the button. A drive named `RPI-RP2` (`RP2350` on a Pico 2)
-   comes into view in Finder.
+   comes into view in Finder (macOS) or File Explorer (Windows).
 3. Copy the `.uf2` file to that drive. The drive closes and the Pico
-   restarts. If macOS says that the disk was not ejected correctly, ignore
-   the message.
+   restarts. If the computer says that the disk was not ejected correctly,
+   ignore the message.
 4. Make sure that MicroPython runs:
 
    ```sh
@@ -114,7 +129,7 @@ The saved look (`look.txt` on the Pico) is kept when you copy new files.
 |---|---|
 | The `RPI-RP2` drive does not come into view | Use a different USB cable (it must carry data). Hold BOOTSEL *before* you connect the cable. |
 | `mpremote: no device found` | If the `RPI-RP2` drive is still in view, do Step 1 first. Close Thonny or other serial programs that can use the port. |
-| `mpremote: command not found` | Run `pipx ensurepath` and open a new terminal window. |
+| `mpremote: command not found` | macOS: run `pipx ensurepath` and open a new terminal window. Windows: type `py -m mpremote`. |
 | The Pico starts and then the marquee stays dark | Run `mpremote` and look for a `Crashed:` message. The firmware restarts by itself 2 seconds after a crash. |
 
 ## First-time setup: channel finder
@@ -182,4 +197,74 @@ it again.
 | Wrong letters or wrong colours | Do the channel finder procedure again. |
 | All letters are too bright or too dim | Change `MASTER` in `main.py`. |
 
-To change colours or looks, edit `firmware/looks.py`.
+## Edit the firmware
+
+### Files
+
+| File | Contents | Edit it? |
+|---|---|---|
+| `firmware/looks.py` | Colours and looks | Yes. Most changes go here. |
+| `firmware/main.py` | Settings at the top (address, channel order, brightness, fade time), button handling, main loop | Settings only, usually |
+| `firmware/dmx.py` | DMX output | No |
+| `tools/simulate.py` | Checks the firmware on a computer | No |
+
+### Change a colour
+
+Colours are `(red, green, blue, white)`, each 0–255. The values go to the
+decoder unchanged. Pick colours by eye on the marquee, for example:
+
+```python
+AMBER = (255, 49, 0, 0)
+```
+
+### Add a look
+
+1. In `looks.py`, write a function that takes `t` (seconds since the look
+   started) and returns a list of 5 colours, one for each letter
+   F, A, R, G, O:
+
+   ```python
+   def red_green(t):
+       return [RED, GREEN, RED, GREEN, RED]
+   ```
+
+2. Add it to the `LOOKS` list. The position in the list is the order in
+   which BOOTSEL steps through the looks.
+3. Update the table in [Staff instructions](#staff-instructions).
+
+If you put the new look before others in the list, the saved look on each
+Pico can change to a different look. Press BOOTSEL to select the correct
+look again.
+
+### Test on the computer, then copy to the Pico
+
+```sh
+python3 tools/simulate.py      # macOS
+py tools\simulate.py           # Windows
+```
+
+The script must print `OK`. Then copy the changed files:
+
+```sh
+cd firmware
+mpremote cp looks.py main.py : + reset
+```
+
+### Edit with Thonny
+
+[Thonny](https://thonny.org) is a free Python editor for Windows and
+macOS. It can edit files directly on the Pico.
+
+1. Close all `mpremote` windows. Only one program at a time can use the
+   Pico.
+2. In Thonny, select **Tools > Options > Interpreter** and set
+   **MicroPython (Raspberry Pi Pico)**. Thonny stops the running program
+   when it connects.
+3. Select **View > Files**. The lower panel shows the files on the Pico.
+4. To edit a file, open it from the Pico panel, change it, and save. Or
+   edit the file in the repository, then right-click it in the upper panel
+   and select **Upload to /**.
+5. Push **Ctrl+D** to restart the Pico. `main.py` starts again.
+
+Keep the files in the repository and on the Pico the same. Commit your
+changes to git.
