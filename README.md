@@ -34,22 +34,88 @@ without it.
 - 001: ON. All other address switches: OFF.
 - FUN: OFF. If FUN is ON, the decoder ignores DMX.
 
-## Install the firmware
+## Flash a Pico
 
-1. Download MicroPython 1.20 or later for your board (Pico, Pico W or
-   Pico 2) from <https://micropython.org/download/>.
-2. Hold BOOTSEL and connect the Pico to the computer. Drag the `.uf2` file
-   onto the `RPI-RP2` drive.
-3. Copy the firmware to the Pico:
+Do these steps once for each unit. Step 1 is necessary only on a new
+Pico.
+
+### What you need
+
+- A USB cable that carries data. Some micro-USB cables carry only power.
+- `mpremote`, the MicroPython file tool. Install it one time:
+
+  ```sh
+  brew install pipx      # if you do not have pipx
+  pipx install mpremote
+  pipx ensurepath        # then open a new terminal window
+  ```
+
+### Step 1: Install MicroPython
+
+1. Download the MicroPython `.uf2` file for your board. You need version
+   1.20 or later. The units were tested with v1.29.0 on a plain Pico.
+
+   | Board | Download page |
+   |---|---|
+   | Pico (no metal shield) | <https://micropython.org/download/RPI_PICO/> |
+   | Pico W (metal shield) | <https://micropython.org/download/RPI_PICO_W/> |
+   | Pico 2 | <https://micropython.org/download/RPI_PICO2/> |
+
+2. Disconnect the Pico. Hold the BOOTSEL button, connect the USB cable,
+   then release the button. A drive named `RPI-RP2` (`RP2350` on a Pico 2)
+   comes into view in Finder.
+3. Copy the `.uf2` file to that drive. The drive closes and the Pico
+   restarts. If macOS says that the disk was not ejected correctly, ignore
+   the message.
+4. Make sure that MicroPython runs:
 
    ```sh
-   pipx install mpremote
-   cd firmware
-   mpremote cp dmx.py looks.py main.py : + reset
+   mpremote exec "import sys; print(sys.version)"
    ```
 
-The program starts on power-up. The onboard LED blinks slowly when the
-program runs.
+   The output must show the MicroPython version.
+
+### Step 2: Copy the firmware
+
+```sh
+cd firmware
+mpremote cp dmx.py looks.py main.py : + reset
+mpremote ls    # shows dmx.py, looks.py, main.py
+mpremote reset
+```
+
+### Step 3: Make sure the firmware runs
+
+- The onboard LED (next to the USB connector) blinks one time each second.
+- The RXD LED on the SH-U12 flickers or stays on.
+- When you press BOOTSEL, the marquee fades to the next look.
+
+To see the messages from the firmware (look names, channel finder), run
+`mpremote` without arguments. Push Ctrl-] to disconnect. Do not push
+Ctrl-C, because it stops the program.
+
+### Change the firmware later
+
+Copy only the files that you changed. Always end with `+ reset`:
+
+```sh
+mpremote cp looks.py : + reset
+```
+
+All `mpremote` commands except `mpremote` without arguments stop the
+running program. If you forget `reset`, the marquee stays on its last
+frame until you disconnect and connect the power again.
+
+The saved look (`look.txt` on the Pico) is kept when you copy new files.
+
+### Flashing problems
+
+| Problem | Do this |
+|---|---|
+| The `RPI-RP2` drive does not come into view | Use a different USB cable (it must carry data). Hold BOOTSEL *before* you connect the cable. |
+| `mpremote: no device found` | If the `RPI-RP2` drive is still in view, do Step 1 first. Close Thonny or other serial programs that can use the port. |
+| `mpremote: command not found` | Run `pipx ensurepath` and open a new terminal window. |
+| The Pico starts and then the marquee stays dark | Run `mpremote` and look for a `Crashed:` message. The firmware restarts by itself 2 seconds after a crash. |
 
 ## First-time setup: channel finder
 
