@@ -20,7 +20,6 @@ CHANNEL_ORDER = "WGBR"            # colour of each letter's channels, in DMX ord
 LETTER_SLOTS = [0, 1, 2, 3, 4]    # slot (0 = first 4 channels, 1 = next 4, ...)
                                   # holding F, A, R, G, O
 MASTER = 1.0                      # overall brightness, 0.0-1.0
-GAMMA = 2.2
 FPS = 30
 FADE_S = 0.6                      # crossfade between looks
 LONG_PRESS_MS = 3000
@@ -28,7 +27,6 @@ STATE_FILE = "look.txt"
 DECODER_CHANNELS = 24
 # -----------------------------------------------------------------------------
 
-GAMMA_TABLE = bytes(round(255 * (i / 255) ** GAMMA) for i in range(256))
 _ORDER = ["RGBW".index(c) for c in CHANNEL_ORDER]
 
 
@@ -38,7 +36,7 @@ def render(buf, colors):
         base = START_ADDRESS + slot * len(CHANNEL_ORDER)
         for k in range(len(CHANNEL_ORDER)):
             v = int(c[_ORDER[k]] * MASTER)
-            buf[base + k] = GAMMA_TABLE[0 if v < 0 else 255 if v > 255 else v]
+            buf[base + k] = 0 if v < 0 else 255 if v > 255 else v
 
 
 def load_look():

@@ -3,19 +3,19 @@
 Each look is a function of t (seconds since the look started) that returns
 5 (r, g, b, w) tuples, values 0-255, one per letter in reading order
 (F A R G O). w is the letter's separate white LED.
-Colours are perceptual; main.py applies gamma correction before output.
+Values go to the decoder unchanged, so pick colours by eye on the marquee.
 """
 import math
 
 N = 5
 
-WARM = (160, 60, 0, 255)  # white LED tinted amber
+WARM = (91, 11, 0, 255)  # white LED tinted amber
 WHITE = (0, 0, 0, 255)
 RED = (255, 0, 0, 0)
-AMBER = (255, 120, 0, 0)
+AMBER = (255, 49, 0, 0)
 GREEN = (0, 255, 0, 0)
-BLUE = (0, 60, 255, 0)
-PURPLE = (160, 0, 255, 0)
+BLUE = (0, 11, 255, 0)
+PURPLE = (91, 0, 255, 0)
 OFF = (0, 0, 0, 0)
 
 
