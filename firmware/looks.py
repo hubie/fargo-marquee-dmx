@@ -67,14 +67,12 @@ def chase(t, c=WARM, step=0.3):
 
 
 def spell(t, step=0.5):
-    # F, FA, FAR, FARG, FARGO, hold, flash twice, dark, repeat.
+    # F, FA, FAR, FARG, FARGO, hold, dark, repeat.
     k = int(t / step) % 14
     if k < N:
         return [WARM if i <= k else OFF for i in range(N)]
-    if k < 9:
-        return [WARM] * N
     if k < 13:
-        return [WARM if k % 2 == 0 else OFF] * N
+        return [WARM] * N
     return [OFF] * N
 
 
